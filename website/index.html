@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汽车识别与交通预警 · 标注操作指引</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1d212a; --line:#2a3039;
+  --fg:#e6e9ef; --fg2:#a3adbb; --fg3:#6b7683;
+  --acc:#4da3ff; --ok:#3ddc84; --warn:#ffb454; --dan:#ff5c5c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.92);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 28px}
+.htop{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.3px}
+.sub{color:var(--fg3);font-size:12px}
+#q{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+  padding:8px 14px;border-radius:8px;width:260px;outline:none;font-size:13px}
+#q:focus{border-color:var(--acc)}
+nav{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--fg2);
+  padding:6px 14px;border-radius:7px;cursor:pointer;font-size:13px}
+nav button:hover{color:var(--fg);background:var(--panel2)}
+nav button.on{background:var(--acc);color:#04121f;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:26px 28px 80px}
+section{display:none} section.on{display:block}
+h2{font-size:15px;margin:26px 0 12px;color:var(--fg);font-weight:650}
+h2:first-child{margin-top:0}
+h4{font-size:13px;color:var(--fg2);margin:20px 0 8px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat .n{font-size:24px;font-weight:680;color:var(--acc);line-height:1.2}
+.stat .l{font-size:11px;color:var(--fg3);margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(345px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.card:hover{border-color:#39414d}
+.chead{display:flex;align-items:center;gap:10px}
+.dot{width:13px;height:13px;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.ctitle{flex:1;min-width:0}
+.zh{font-weight:640;font-size:14px}
+.en{font-size:11px;color:var(--fg3);font-family:ui-monospace,Consolas,monospace}
+.badge{font-size:10px;padding:3px 7px;border-radius:5px;background:var(--panel2);color:var(--fg2);flex:none}
+.b-rectangle{color:#7fd3ff;background:#12283a}
+.b-polygon{color:#c9a7ff;background:#241a3a}
+.b-polyline{color:#ffd08a;background:#33260f}
+.b-tag{color:#8fe3b0;background:#12301f}
+.acount{font-size:10px;color:var(--fg3);flex:none}
+.tip{font-size:12.5px;color:var(--fg2);margin:9px 0 4px;padding-left:23px}
+details{margin-top:6px}
+summary{cursor:pointer;font-size:12px;color:var(--acc);padding-left:23px;outline:none}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+th{text-align:left;color:var(--fg3);font-weight:500;padding:5px 7px;border-bottom:1px solid var(--line);font-size:11px}
+td{padding:5px 7px;border-bottom:1px solid #21262e;vertical-align:top}
+.an{font-family:ui-monospace,Consolas,monospace;color:#9fd1ff;white-space:nowrap}
+.it{color:var(--fg3);white-space:nowrap}
+.mut{font-size:9px;background:#3a2a10;color:var(--warn);padding:1px 5px;border-radius:4px;margin-left:5px}
+.vv .v{color:var(--fg2)}
+.vv .dv{color:var(--ok);font-weight:600}
+.rule{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);
+  border-radius:9px;padding:12px 16px;margin-bottom:9px}
+.rt{font-weight:640;font-size:13.5px;margin-bottom:4px}
+.rb{font-size:13px;color:var(--fg2)}
+.step{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:13px 16px;margin-bottom:9px}
+.sn{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#04121f;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.st{font-weight:640;margin-bottom:3px}
+.st code{font-size:11px;background:var(--panel2);color:var(--fg3);padding:2px 6px;border-radius:4px}
+.sd{font-size:12.5px;color:var(--fg2)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:5px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.split td.num{text-align:right;font-family:ui-monospace,monospace;width:56px}
+.barc{width:180px}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#20242c}
+.seg.s0{background:#4da3ff} .seg.s1{background:#3ddc84} .seg.s2{background:#ffb454}
+.legend{font-size:11px;color:var(--fg3);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 12px}
+.fmt{font-weight:640;color:#9fd1ff;white-space:nowrap}
+.note{color:var(--fg3);font-size:11.5px}
+.callout{background:#2a1a10;border:1px solid #5a3a1a;border-radius:9px;padding:12px 16px;
+  font-size:13px;color:#ffd9ab;margin:14px 0}
+.callout b{color:var(--warn)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--panel2);
+  padding:1px 5px;border-radius:4px}
+.empty{color:var(--fg3);text-align:center;padding:40px;display:none}
+</style></head><body>
+<header>
+  <div class="htop">
+    <h1>汽车识别与交通预警 · 标注操作指引</h1>
+    <span class="sub">CVAT 项目 traffic-perception-warning ｜ schema v1.0</span>
+    <input id="q" placeholder="搜索标签（中/英）...">
+  </div>
+  <nav>
+    <button class="on" data-t="labels">标签体系</button>
+    <button data-t="rules">判例规则</button>
+    <button data-t="flow">工作流与验收</button>
+    <button data-t="data">数据划分</button>
+    <button data-t="keys">快捷键</button>
+    <button data-t="export">导出格式</button>
+  </nav>
+</header>
+<main>
+
+<section class="on" id="labels">
+  <div class="stats">
+    <div class="stat"><div class="n">19</div><div class="l">标签总数</div></div>
+    <div class="stat"><div class="n">138</div><div class="l">属性总数</div></div>
+    <div class="stat"><div class="n">655</div><div class="l">枚举取值</div></div>
+    <div class="stat"><div class="n">15</div><div class="l">矩形框类</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">样本图片</div></div>
+  </div>
+  <div class="callout"><b>开工前先看这条：</b>预标注已经导入，你的工作是
+    <b>改错框 + 补漏标 + 填属性</b>，不是从零开始画。
+    预标注只覆盖 car/bus/truck/pedestrian/bicycle/motorcycle/traffic_light 七类，
+    其余类别（van、tricycle、road_obstacle、lane_line、crosswalk、warning_zone 等）
+    <b>必须人工补全</b>。每张图的 <code>scene_context</code> 也必须核对。</div>
+  <div class="grid" id="grid">
+    <div class="card" data-name="car 轿车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#e6194b"></span>
+        <div class="ctitle">
+          <div class="zh">轿车</div>
+          <div class="en">car</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">含 SUV/MPV/皮卡，用 car_subtype 细分；后备箱、后视镜计入框内</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">car_subtype</td><td class="it">下拉</td><td class="vv"><span class="v dv">sedan</span> · <span class="v">hatchback</span> · <span class="v">suv_crossover</span> · <span class="v">mpv</span> · <span class="v">pickup</span> · <span class="v">sports</span> · <span class="v">taxi</span> · <span class="v">police_car</span> · <span class="v">other</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="van 面包车/厢式车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#f58231"></span>
+        <div class="ctitle">
+          <div class="zh">面包车/厢式车</div>
+          <div class="en">van</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">载货厢式车与 7 座以下面包车；再大归 truck 或 bus</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">van_subtype</td><td class="it">下拉</td><td class="vv"><span class="v">minibus_van</span> · <span class="v dv">cargo_van</span> · <span class="v">refit_van</span> · <span class="v">other</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="bus 公交车/客车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#ffe119"></span>
+        <div class="ctitle">
+          <div class="zh">公交车/客车</div>
+          <div class="en">bus</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">10 属性</span>
+      </div>
+      <div class="tip">座位数≥15 或明显客运车身；铰接公交整体标一个框</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">bus_subtype</td><td class="it">下拉</td><td class="vv"><span class="v dv">city_bus</span> · <span class="v">coach</span> · <span class="v">school_bus</span> · <span class="v">articulated_bus</span> · <span class="v">shuttle</span> · <span class="v">other</span></td></tr><tr><td class="an">doors_open<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="truck 卡车/货车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#3cb44b"></span>
+        <div class="ctitle">
+          <div class="zh">卡车/货车</div>
+          <div class="en">truck</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">10 属性</span>
+      </div>
+      <div class="tip">牵引车+挂车视为一个整体目标，不拆分</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">truck_subtype</td><td class="it">下拉</td><td class="vv"><span class="v dv">light_truck</span> · <span class="v">heavy_truck</span> · <span class="v">container_trailer</span> · <span class="v">tanker</span> · <span class="v">dump_truck</span> · <span class="v">concrete_mixer</span> · <span class="v">flatbed</span> · <span class="v">other</span></td></tr><tr><td class="an">carrying_load<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="emergency_vehicle 特种车辆" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#42d4f4"></span>
+        <div class="ctitle">
+          <div class="zh">特种车辆</div>
+          <div class="en">emergency_vehicle</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">10 属性</span>
+      </div>
+      <div class="tip">救护/消防/警车/工程救险；即使外形像 van 也优先标此类</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">emergency_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">ambulance</span> · <span class="v">fire_truck</span> · <span class="v">police</span> · <span class="v">engineering_rescue</span> · <span class="v">other</span></td></tr><tr><td class="an">siren_light_on<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">on</span> · <span class="v">off</span> · <span class="v dv">unknown</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="motorcycle 摩托车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#911eb4"></span>
+        <div class="ctitle">
+          <div class="zh">摩托车</div>
+          <div class="en">motorcycle</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">只框车体不含骑手；骑手另标 rider</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">has_rider<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="bicycle 自行车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#4363d8"></span>
+        <div class="ctitle">
+          <div class="zh">自行车</div>
+          <div class="en">bicycle</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">含共享单车、电动自行车；只框车体</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">has_rider<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="tricycle 三轮车" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#800000"></span>
+        <div class="ctitle">
+          <div class="zh">三轮车</div>
+          <div class="en">tricycle</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">含快递三轮、环卫三轮，国内场景高频，务必单列</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">vehicle_color</td><td class="it">下拉</td><td class="vv"><span class="v">white</span> · <span class="v">black</span> · <span class="v">silver_gray</span> · <span class="v">red</span> · <span class="v">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">brown</span> · <span class="v">orange</span> · <span class="v">multicolor</span> · <span class="v">other</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">tricycle_subtype</td><td class="it">下拉</td><td class="vv"><span class="v dv">cargo_tricycle</span> · <span class="v">passenger_tricycle</span> · <span class="v">sanitation</span> · <span class="v">other</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="pedestrian 行人" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#f032e6"></span>
+        <div class="ctitle">
+          <div class="zh">行人</div>
+          <div class="en">pedestrian</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">10 属性</span>
+      </div>
+      <div class="tip">步行者；骑车的人不算，归 rider</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">action<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">walking</span> · <span class="v">standing</span> · <span class="v">running</span> · <span class="v">crossing_road</span> · <span class="v">sitting_squatting</span> · <span class="v">pushing_cart</span> · <span class="v">other</span></td></tr><tr><td class="an">age_group</td><td class="it">下拉</td><td class="vv"><span class="v dv">adult</span> · <span class="v">child</span> · <span class="v">elderly</span> · <span class="v">unknown</span></td></tr><tr><td class="an">facing<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">toward_ego</span> · <span class="v">away_from_ego</span> · <span class="v">left</span> · <span class="v">right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">in_crosswalk<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">pedestrian_risk<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">low</span> · <span class="v">high</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="rider 骑行者" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#fabed4"></span>
+        <div class="ctitle">
+          <div class="zh">骑行者</div>
+          <div class="en">rider</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">9 属性</span>
+      </div>
+      <div class="tip">骑在两轮/三轮车上的人，只框人体</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">ride_vehicle</td><td class="it">下拉</td><td class="vv"><span class="v">bicycle</span> · <span class="v">motorcycle</span> · <span class="v">e_scooter</span> · <span class="v">tricycle</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">helmet</td><td class="it">下拉</td><td class="vv"><span class="v">worn</span> · <span class="v">not_worn</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">heading<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">same_direction</span> · <span class="v">oncoming</span> · <span class="v">left_to_right</span> · <span class="v">right_to_left</span> · <span class="v">diagonal_left</span> · <span class="v">diagonal_right</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">motion_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">moving</span> · <span class="v">slowing</span> · <span class="v">stopped</span> · <span class="v">parked</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr><tr><td class="an">is_warning_target<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="traffic_light 交通信号灯" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#469990"></span>
+        <div class="ctitle">
+          <div class="zh">交通信号灯</div>
+          <div class="en">traffic_light</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">6 属性</span>
+      </div>
+      <div class="tip">按灯组框，一组三色灯 = 一个框；state 随帧变化必须逐帧改</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">light_state<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">red</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">off</span> · <span class="v">flashing_yellow</span> · <span class="v">flashing_red</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">light_shape</td><td class="it">下拉</td><td class="vv"><span class="v dv">circle</span> · <span class="v">arrow_left</span> · <span class="v">arrow_straight</span> · <span class="v">arrow_right</span> · <span class="v">arrow_uturn</span> · <span class="v">pedestrian</span> · <span class="v">bicycle</span> · <span class="v">countdown_timer</span> · <span class="v">other</span></td></tr><tr><td class="an">relevance</td><td class="it">下拉</td><td class="vv"><span class="v dv">ego_direction</span> · <span class="v">cross_direction</span> · <span class="v">pedestrian_only</span> · <span class="v">not_relevant</span></td></tr><tr><td class="an">light_size</td><td class="it">下拉</td><td class="vv"><span class="v dv">large_gt30px</span> · <span class="v">small_le30px</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="traffic_sign 交通标志" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#9a6324"></span>
+        <div class="ctitle">
+          <div class="zh">交通标志</div>
+          <div class="en">traffic_sign</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">6 属性</span>
+      </div>
+      <div class="tip">沿标志牌外缘紧贴；限速值写进 sign_value</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">sign_category</td><td class="it">下拉</td><td class="vv"><span class="v dv">warning</span> · <span class="v">prohibitory</span> · <span class="v">mandatory</span> · <span class="v">guide</span> · <span class="v">road_work</span> · <span class="v">tourist</span> · <span class="v">auxiliary</span> · <span class="v">other</span></td></tr><tr><td class="an">sign_value</td><td class="it">文本</td><td class="vv"><i>自由文本</i></td></tr><tr><td class="an">legibility</td><td class="it">下拉</td><td class="vv"><span class="v dv">clear</span> · <span class="v">blurred</span> · <span class="v">unreadable</span></td></tr><tr><td class="an">sign_condition</td><td class="it">下拉</td><td class="vv"><span class="v dv">intact</span> · <span class="v">faded</span> · <span class="v">damaged</span> · <span class="v">obstructed</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr><tr><td class="an">truncation<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">image_border</span> · <span class="v">unknown</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="license_plate 车牌" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#000075"></span>
+        <div class="ctitle">
+          <div class="zh">车牌</div>
+          <div class="en">license_plate</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">4 属性</span>
+      </div>
+      <div class="tip">默认只框位置不填号码；未授权数据集必须勾选脱敏</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">plate_text</td><td class="it">文本</td><td class="vv"><i>自由文本</i></td></tr><tr><td class="an">plate_color</td><td class="it">下拉</td><td class="vv"><span class="v dv">blue</span> · <span class="v">yellow</span> · <span class="v">green</span> · <span class="v">white</span> · <span class="v">black</span> · <span class="v">yellow_green</span> · <span class="v">other</span></td></tr><tr><td class="an">plate_readable</td><td class="it">下拉</td><td class="vv"><span class="v dv">fully</span> · <span class="v">partially</span> · <span class="v">no</span></td></tr><tr><td class="an">需脱敏_privacy_mask</td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="road_obstacle 道路障碍物" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#808000"></span>
+        <div class="ctitle">
+          <div class="zh">道路障碍物</div>
+          <div class="en">road_obstacle</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">5 属性</span>
+      </div>
+      <div class="tip">锥桶、施工牌、抛洒物、积水坑；预警任务的关键正样本</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">obstacle_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">traffic_cone</span> · <span class="v">barrier</span> · <span class="v">construction_sign</span> · <span class="v">debris</span> · <span class="v">pothole</span> · <span class="v">water_pool</span> · <span class="v">fallen_object</span> · <span class="v">animal</span> · <span class="v">manhole_open</span> · <span class="v">other</span></td></tr><tr><td class="an">hazard_level</td><td class="it">下拉</td><td class="vv"><span class="v dv">low</span> · <span class="v">medium</span> · <span class="v">high</span></td></tr><tr><td class="an">lane_position<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">ego_lane</span> · <span class="v">left_adjacent</span> · <span class="v">right_adjacent</span> · <span class="v">opposite_lane</span> · <span class="v">shoulder</span> · <span class="v">off_road</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">distance_zone<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">near_lt20m</span> · <span class="v">mid_20_50m</span> · <span class="v">far_gt50m</span> · <span class="v dv">unknown</span></td></tr><tr><td class="an">occlusion<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v dv">none</span> · <span class="v">partial_lt50</span> · <span class="v">heavy_ge50</span> · <span class="v">unknown</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="lane_line 车道线" data-shape="polyline">
+      <div class="chead">
+        <span class="dot" style="background:#ffd8b1"></span>
+        <div class="ctitle">
+          <div class="zh">车道线</div>
+          <div class="en">lane_line</div>
+        </div>
+        <span class="badge b-polyline">折线</span>
+        <span class="acount">4 属性</span>
+      </div>
+      <div class="tip">折线沿线中心画，被车遮挡处按趋势补齐</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">line_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">solid</span> · <span class="v">dashed</span> · <span class="v">double_solid</span> · <span class="v">double_dashed</span> · <span class="v">solid_dashed</span> · <span class="v">botts_dots</span> · <span class="v">unknown</span></td></tr><tr><td class="an">line_color</td><td class="it">下拉</td><td class="vv"><span class="v dv">white</span> · <span class="v">yellow</span> · <span class="v">blue</span> · <span class="v">other</span></td></tr><tr><td class="an">line_function</td><td class="it">下拉</td><td class="vv"><span class="v dv">lane_divider</span> · <span class="v">road_edge</span> · <span class="v">stop_line</span> · <span class="v">guide_line</span> · <span class="v">deceleration_marking</span> · <span class="v">diversion_zone</span></td></tr><tr><td class="an">is_ego_lane_boundary</td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="crosswalk 人行横道" data-shape="polygon">
+      <div class="chead">
+        <span class="dot" style="background:#aaffc3"></span>
+        <div class="ctitle">
+          <div class="zh">人行横道</div>
+          <div class="en">crosswalk</div>
+        </div>
+        <span class="badge b-polygon">多边形</span>
+        <span class="acount">2 属性</span>
+      </div>
+      <div class="tip">多边形包住整个斑马线区域，不逐条画</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">crosswalk_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">zebra</span> · <span class="v">raised</span> · <span class="v">signalized</span> · <span class="v">diagonal</span> · <span class="v">other</span></td></tr><tr><td class="an">marking_condition</td><td class="it">下拉</td><td class="vv"><span class="v dv">clear</span> · <span class="v">faded</span> · <span class="v">covered</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="drivable_area 可行驶区域" data-shape="polygon">
+      <div class="chead">
+        <span class="dot" style="background:#dcbeff"></span>
+        <div class="ctitle">
+          <div class="zh">可行驶区域</div>
+          <div class="en">drivable_area</div>
+        </div>
+        <span class="badge b-polygon">多边形</span>
+        <span class="acount">2 属性</span>
+      </div>
+      <div class="tip">本车可直接通行区 = direct，需变道才可行 = alternative</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">area_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">direct_drivable</span> · <span class="v">alternative_drivable</span></td></tr><tr><td class="an">surface_condition</td><td class="it">下拉</td><td class="vv"><span class="v dv">dry</span> · <span class="v">wet</span> · <span class="v">snow_covered</span> · <span class="v">icy</span> · <span class="v">muddy</span> · <span class="v">gravel</span> · <span class="v">unknown</span></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="warning_zone 预警区域" data-shape="rectangle">
+      <div class="chead">
+        <span class="dot" style="background:#ff0000"></span>
+        <div class="ctitle">
+          <div class="zh">预警区域</div>
+          <div class="en">warning_zone</div>
+        </div>
+        <span class="badge b-rectangle">矩形框</span>
+        <span class="acount">7 属性</span>
+      </div>
+      <div class="tip">框住引发风险的区域/目标群，填 event_type + severity + TTC</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">event_type<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">congestion</span> · <span class="v dv">collision_risk</span> · <span class="v">illegal_parking</span> · <span class="v">wrong_way_driving</span> · <span class="v">red_light_running</span> · <span class="v">pedestrian_intrusion</span> · <span class="v">lane_departure</span> · <span class="v">tailgating</span> · <span class="v">speeding</span> · <span class="v">lane_blocking</span> · <span class="v">accident</span> · <span class="v">queue_tail_risk</span> · <span class="v">vru_conflict</span> · <span class="v">other</span></td></tr><tr><td class="an">severity<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">info</span> · <span class="v">low</span> · <span class="v dv">medium</span> · <span class="v">high</span> · <span class="v">critical</span></td></tr><tr><td class="an">ttc_seconds<span class=mut>随帧变</span></td><td class="it">数值</td><td class="vv">0 ~ 20，步长 0.5</td></tr><tr><td class="an">recommended_action<span class=mut>随帧变</span></td><td class="it">下拉</td><td class="vv"><span class="v">none</span> · <span class="v dv">alert_driver</span> · <span class="v">decelerate</span> · <span class="v">emergency_brake</span> · <span class="v">lane_change</span> · <span class="v">stop_and_wait</span> · <span class="v">notify_control_center</span></td></tr><tr><td class="an">involved_objects<span class=mut>随帧变</span></td><td class="it">数值</td><td class="vv">1 ~ 30，步长 1</td></tr><tr><td class="an">reviewed_by_qa<span class=mut>随帧变</span></td><td class="it">勾选</td><td class="vv">勾选 / 不勾选</td></tr><tr><td class="an">event_note</td><td class="it">文本</td><td class="vv"><i>自由文本</i></td></tr></tbody></table>
+      </details>
+    </div>
+    <div class="card" data-name="scene_context 场景标签" data-shape="tag">
+      <div class="chead">
+        <span class="dot" style="background:#666666"></span>
+        <div class="ctitle">
+          <div class="zh">场景标签</div>
+          <div class="en">scene_context</div>
+        </div>
+        <span class="badge b-tag">帧级标签</span>
+        <span class="acount">8 属性</span>
+      </div>
+      <div class="tip">帧级标签，每帧必打；恶劣天气子集评测全靠它</div>
+      <details><summary>属性明细</summary>
+        <table class="attrs"><thead><tr><th>属性</th><th>类型</th><th>取值（<span class="v dv">高亮</span>为默认）</th></tr></thead>
+        <tbody><tr><td class="an">weather</td><td class="it">下拉</td><td class="vv"><span class="v dv">clear</span> · <span class="v">cloudy</span> · <span class="v">rain</span> · <span class="v">heavy_rain</span> · <span class="v">snow</span> · <span class="v">fog</span> · <span class="v">haze</span> · <span class="v">sandstorm</span> · <span class="v">unknown</span></td></tr><tr><td class="an">time_of_day</td><td class="it">下拉</td><td class="vv"><span class="v dv">daytime</span> · <span class="v">dawn_dusk</span> · <span class="v">night</span> · <span class="v">tunnel_dark</span> · <span class="v">unknown</span></td></tr><tr><td class="an">illumination</td><td class="it">下拉</td><td class="vv"><span class="v dv">normal</span> · <span class="v">backlight</span> · <span class="v">strong_glare</span> · <span class="v">low_light</span> · <span class="v">headlight_dazzle</span> · <span class="v">shadow_patches</span></td></tr><tr><td class="an">scene_type</td><td class="it">下拉</td><td class="vv"><span class="v dv">city_street</span> · <span class="v">intersection</span> · <span class="v">highway</span> · <span class="v">expressway_ramp</span> · <span class="v">residential</span> · <span class="v">rural_road</span> · <span class="v">tunnel</span> · <span class="v">bridge</span> · <span class="v">parking_lot</span> · <span class="v">toll_station</span> · <span class="v">school_zone</span> · <span class="v">unknown</span></td></tr><tr><td class="an">road_surface</td><td class="it">下拉</td><td class="vv"><span class="v dv">dry</span> · <span class="v">wet</span> · <span class="v">ponding</span> · <span class="v">snow_covered</span> · <span class="v">icy</span> · <span class="v">muddy</span> · <span class="v">unknown</span></td></tr><tr><td class="an">traffic_density</td><td class="it">下拉</td><td class="vv"><span class="v">free_flow</span> · <span class="v">light</span> · <span class="v dv">moderate</span> · <span class="v">congested</span> · <span class="v">jammed</span></td></tr><tr><td class="an">camera_view</td><td class="it">下拉</td><td class="vv"><span class="v dv">dashcam</span> · <span class="v">roadside_surveillance</span> · <span class="v">drone</span> · <span class="v">handheld</span> · <span class="v">unknown</span></td></tr><tr><td class="an">image_quality</td><td class="it">下拉</td><td class="vv"><span class="v dv">good</span> · <span class="v">motion_blur</span> · <span class="v">defocus</span> · <span class="v">overexposed</span> · <span class="v">underexposed</span> · <span class="v">rain_droplets</span> · <span class="v">dirty_lens</span></td></tr></tbody></table>
+      </details>
+    </div></div>
+  <div class="empty" id="empty">没有匹配的标签</div>
+</section>
+
+<section id="rules">
+  <h2>判例规则</h2>
+  <p class="sub">标注一致性靠的不是标签定义，是边界情况怎么判。以下每条都是返工重灾区。</p>
+  <div class="rule"><div class="rt">目标最小尺寸</div><div class="rb">长或宽 < 8px 的目标不标。太小的框对训练是噪声，且标注员之间必然不一致。但 traffic_light 例外——小灯是真实需求，放宽到 6px。</div></div><div class="rule"><div class="rt">遮挡目标怎么框</div><div class="rb">框要包含被遮挡的<b>推测部分</b>，即画出完整车身轮廓，而不是只框可见部分。同时把 occlusion 设为 partial_lt50 / heavy_ge50。这条跟 Waymo 标注规范一致，跨数据集训练时不会打架。</div></div><div class="rule"><div class="rt">遮挡超过多少不标</div><div class="rb">可见部分 < 20% 且无法判断类别时，不标。可见 20%-50% 标出并设 heavy_ge50。</div></div><div class="rule"><div class="rt">截断（出画）</div><div class="rb">目标被画面边缘切断时，框只画到图像边界，不要外扩，并把 truncation 设为 image_border。</div></div><div class="rule"><div class="rt">车和人的归属</div><div class="rb">骑车的人：车体标 bicycle/motorcycle，人标 rider，<b>两个独立框</b>。车里的司机乘客不单独标。这是 BDD100K 的惯例，照做。</div></div><div class="rule"><div class="rt">成群目标</div><div class="rb">远处密集车流/人群中，单个目标 < 8px 且相互粘连时，不要逐个硬标，用 warning_zone 框住整片区域并设 event_type=congestion。</div></div><div class="rule"><div class="rt">反光与倒影</div><div class="rb">水面、车窗、后视镜里的车辆倒影<b>不标</b>。只标实体。</div></div><div class="rule"><div class="rt">广告牌上的车</div><div class="rb">海报、车身广告、公交车身上印的汽车图案不标。只标真实车辆。</div></div><div class="rule"><div class="rt">信号灯状态逐帧</div><div class="rb">视频任务中 light_state 是 mutable 属性，灯变色的那一帧必须打关键帧改状态，不能整段用一个值。</div></div><div class="rule"><div class="rt">信号灯朝向</div><div class="rb">只有对本车道有效的灯设 relevance=ego_direction；横向路口的灯设 cross_direction。做闯红灯预警时这个字段决定成败。</div></div><div class="rule"><div class="rt">车牌隐私</div><div class="rb">默认只框位置、不填号码，并保持 需脱敏_privacy_mask 勾选。只有在明确获得授权的子集里才填 plate_text。</div></div><div class="rule"><div class="rt">预警区域怎么框</div><div class="rb">warning_zone 框住<b>引发风险的区域</b>，不是框单个车。例如前车急刹，框应包含前车+本车道前方空间。TTC 按目视估计填，不确定就填默认 5.0 并在 event_note 写明。</div></div><div class="rule"><div class="rt">scene_context 必打</div><div class="rb">每一帧（图片任务每张图）都必须有 scene_context 标签。缺失的帧在审核环节直接打回——恶劣天气子集评测全靠它。</div></div><div class="rule"><div class="rt">拿不准怎么办</div><div class="rb">别猜。用 CVAT 的 Issue 功能在目标上开一个 issue 写明疑问，提交后交给审核员裁决。裁决结果会沉淀进本指引的判例库。</div></div>
+</section>
+
+<section id="flow">
+  <h2>五步工作流</h2>
+  <div class="step"><div class="sn">1</div><div class="sc"><div class="st">标注 <code>annotation</code></div><div class="sd">标注员在分配到的 job 上作业。预标注已导入，重点是<b>改错框、补漏标、填属性</b>，不是从零画。</div></div></div><div class="step"><div class="sn">2</div><div class="sc"><div class="st">自检 <code>自检</code></div><div class="sd">提交前用快捷键 <kbd>F</kbd> 逐帧过一遍，确认无漏标、scene_context 已打、属性无默认值残留。</div></div></div><div class="step"><div class="sn">3</div><div class="sc"><div class="st">审核 <code>validation</code></div><div class="sd">审核员逐 job 检查。发现问题开 Issue 并把 job 退回 annotation 阶段。</div></div></div><div class="step"><div class="sn">4</div><div class="sc"><div class="st">验收 <code>acceptance</code></div><div class="sd">审核通过后 job 状态置为 completed，进入验收阶段。</div></div></div><div class="step"><div class="sn">5</div><div class="sc"><div class="st">质检 <code>quality</code></div><div class="sd">CVAT 按 IoU=0.5 与 Ground Truth job 比对，生成 quality report。命中率 < 90% 的 job 整体返工。</div></div></div>
+  <h2>验收标准</h2>
+  <div class="rule"><div class="rt">框精度</div><div class="rb">
+    边界误差 ≤ 2px（目标 &lt; 50px 时 ≤ 1px）。与 Ground Truth 的 IoU 需 ≥ 0.5 判定为命中。</div></div>
+  <div class="rule"><div class="rt">漏标率</div><div class="rb">
+    单个 job 漏标 &gt; 3% 直接整体退回。漏标比标错更致命——标错能被审核发现，漏标不会。</div></div>
+  <div class="rule"><div class="rt">属性完整度</div><div class="rb">
+    100%。尤其 scene_context 与 traffic_light.light_state，缺一项即打回。</div></div>
+  <div class="rule"><div class="rt">质量报告</div><div class="rb">
+    CVAT 按 IoU=0.5 与 Ground Truth job 自动比对生成 quality report，
+    命中率 &lt; 90% 的 job 整体返工。</div></div>
+</section>
+
+<section id="data">
+  <h2>数据划分（70 / 20 / 10 分层抽样）</h2>
+  <p class="sub">按 (weather × time_of_day × scene_type) 分层，
+    保证雾天、夜间这类稀有场景在验证集里不缺席。</p>
+  <div class="legend">
+    <i style="background:#4da3ff"></i>train<i style="background:#3ddc84"></i>val<i style="background:#ffb454"></i>test
+  </div>
+  <p class="sub">尚未生成划分，先运行 02_split_dataset.py</p>
+</section>
+
+<section id="keys">
+  <h2>CVAT 常用快捷键</h2>
+  <table><tr><td><kbd>N</kbd></td><td>新建目标框（当前选中标签）</td></tr><tr><td><kbd>Esc</kbd></td><td>取消当前绘制</td></tr><tr><td><kbd>F / D</kbd></td><td>下一帧 / 上一帧</td></tr><tr><td><kbd>Ctrl + S</kbd></td><td>保存（务必频繁保存）</td></tr><tr><td><kbd>Ctrl + Z / Ctrl + Shift + Z</kbd></td><td>撤销 / 重做</td></tr><tr><td><kbd>Delete</kbd></td><td>删除选中目标</td></tr><tr><td><kbd>T + L</kbd></td><td>锁定目标，防止误拖</td></tr><tr><td><kbd>Q / Tab</kbd></td><td>切换遮挡属性 / 切换选中目标</td></tr><tr><td><kbd>Ctrl + 滚轮</kbd></td><td>缩放画布</td></tr><tr><td><kbd>Shift + 拖拽</kbd></td><td>平移画布</td></tr><tr><td><kbd>+ / -</kbd></td><td>调整框的 z-order（重叠目标时用）</td></tr></table>
+  <div class="callout"><b>提效建议：</b>左手常驻 <kbd>N</kbd>/<kbd>Esc</kbd>/<kbd>Ctrl+S</kbd>，
+    右手只管鼠标。属性用下拉点选比键盘快——但 <kbd>Q</kbd> 切遮挡是例外，务必用键盘。</div>
+</section>
+
+<section id="export">
+  <h2>导出格式对照</h2>
+  <table><thead><tr><th>CVAT 导出格式</th><th>产物</th><th>目标框架</th><th>说明</th></tr></thead>
+  <tbody><tr><td class="fmt">COCO 1.0</td><td><code>instances_*.json</code></td><td>PyTorch / Detectron2 / MMDetection</td><td class="note">最通用。属性存在 annotation.attributes 里，不影响标准解析器读取。</td></tr><tr><td class="fmt">YOLO 1.1 / Ultralytics</td><td><code>labels/*.txt + data.yaml</code></td><td>Ultralytics YOLO 全系</td><td class="note">只保留类别+框，属性会丢失。适合纯检测训练。</td></tr><tr><td class="fmt">Pascal VOC 1.1</td><td><code>Annotations/*.xml</code></td><td>TensorFlow Object Detection API、旧管线</td><td class="note">属性以扩展节点保存，标准解析器会忽略。</td></tr><tr><td class="fmt">CVAT for images 1.1</td><td><code>annotations.xml</code></td><td>回灌 CVAT / 自建管线</td><td class="note">唯一无损格式：属性、帧级 tag、track ID 全保留。做增量标注必用这个。</td></tr><tr><td class="fmt">Datumaro 1.0</td><td><code>annotations/*.json</code></td><td>数据集转换与合并</td><td class="note">要把 CVAT 结果和 BDD100K 合并时走这个，支持类别映射。</td></tr><tr><td class="fmt">KITTI / Cityscapes</td><td><code>—</code></td><td>对标学术基准</td><td class="note">仅在复现论文指标时用。</td></tr></tbody></table>
+  <div class="callout"><b>选型建议：</b>训练走 <code>COCO 1.0</code>（属性不丢且通用）；
+    需要把标注回灌 CVAT 做二次迭代时必须用 <code>CVAT for images 1.1</code>，
+    它是唯一无损格式。<b>不要</b>用 YOLO 格式做归档——属性全丢，等于白标。</div>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById(b.dataset.t).classList.add('on');
+});
+const q=document.getElementById('q');
+q.oninput=()=>{
+  const v=q.value.trim().toLowerCase();
+  let n=0;
+  document.querySelectorAll('#grid .card').forEach(c=>{
+    const hit=!v||c.dataset.name.toLowerCase().includes(v);
+    c.style.display=hit?'':'none'; if(hit)n++;
+  });
+  document.getElementById('empty').style.display=n?'none':'block';
+  if(v){
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+    document.querySelector('nav button[data-t=labels]').classList.add('on');
+    document.getElementById('labels').classList.add('on');
+  }
+};
+</script></body></html>
